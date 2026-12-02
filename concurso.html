@@ -13,7 +13,7 @@
 <script>
   // URL del Apps Script publicado como aplicación web (termina en /exec).
   // Vacía = modo prueba: el formulario funciona pero no guarda nada.
-  const SCRIPT_URL = "";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyRp643rc5ObnxFIoYWq-GsgMn-85bZouHEEp2AQmGmivSKARYfi1iE5H7N356AZiBLPw/exec";
   // Edad mínima para participar (poner 0 para no controlar).
   const EDAD_MINIMA = 18;
 </script>
@@ -181,6 +181,19 @@ button:disabled{opacity:.6;cursor:wait}
       </div>
     </section>
 
+    <section class="card grupo" id="grupoConoce" data-req>
+      <h2>¿Hace cuánto nos conocés?</h2>
+      <p class="ayuda">Elegí una.</p>
+      <div class="servicios">
+        <label class="pill"><input type="radio" name="conoce" value="Es mi primera vez"><span>Es mi primera vez</span></label>
+        <label class="pill"><input type="radio" name="conoce" value="Menos de 1 año"><span>Menos de 1 año</span></label>
+        <label class="pill"><input type="radio" name="conoce" value="De 1 a 3 años"><span>De 1 a 3 años</span></label>
+        <label class="pill"><input type="radio" name="conoce" value="De 3 a 5 años"><span>De 3 a 5 años</span></label>
+        <label class="pill"><input type="radio" name="conoce" value="Más de 5 años"><span>Más de 5 años</span></label>
+      </div>
+      <p class="msg-error">Elegí una opción.</p>
+    </section>
+
     <section class="card grupo" id="grupoComo" data-req>
       <h2>¿Cómo llegaste a KALON?</h2>
       <p class="ayuda">Elegí una.</p>
@@ -263,6 +276,7 @@ button:disabled{opacity:.6;cursor:wait}
 
   // Campos "otro"
   form.addEventListener('change', e => {
+    if (e.target.name === 'conoce') $('#grupoConoce').classList.remove('error');
     if (e.target.name === 'como') {
       $('#comoOtroBox').classList.toggle('visible', e.target.value === 'Otro');
       $('#grupoComo').classList.remove('error');
@@ -294,6 +308,7 @@ button:disabled{opacity:.6;cursor:wait}
     else if (EDAD_MINIMA && edad < EDAD_MINIMA) fallo(marcar($('#edad').closest('.campo'), 'El concurso es para mayores de ' + EDAD_MINIMA + ' años.'));
     const tel = $('#whatsapp').value.replace(/\D/g, '');
     if (tel.length < 8) fallo(marcar($('#whatsapp').closest('.campo')));
+    if (!form.querySelector('input[name=conoce]:checked')) fallo(marcar($('#grupoConoce')));
     if (!form.querySelector('input[name=como]:checked')) fallo(marcar($('#grupoComo')));
     if (!$('#acepto').checked) { $('#errAcepto').style.display = 'block'; fallo($('#grupoAcepto')); }
     if (primero) primero.scrollIntoView({behavior:'smooth', block:'center'});
@@ -315,6 +330,7 @@ button:disabled{opacity:.6;cursor:wait}
       barrio: $('#barrio').value.trim(),
       whatsapp: $('#whatsapp').value.trim(),
       instagram: $('#instagram').value.trim(),
+      conoce: form.querySelector('input[name=conoce]:checked').value,
       como: como === 'Otro' && $('#comoOtro').value.trim() ? 'Otro: ' + $('#comoOtro').value.trim() : como,
       servicios: servicios.join(', '),
       novedades: $('#novedades').checked ? 'si' : 'no'
